@@ -28,3 +28,10 @@ We’re committed to learning, building, and growing in public. Follow our progr
 ---
 
 🔗 [Visit Our GitHub Organization](https://github.com/Quizzler-Co)
+
+<!-- Added a Build Matrix: I introduced a strategy.matrix to the build job. This allows you to define a list of your microservices. For now, I've added user-auth to the list. You can easily add more services like this:
+
+Dynamic Build Step: The "Build with Maven" step is now dynamic. It uses the ${{ matrix.service }} variable to:
+
+Set a descriptive name for the step (e.g., "Build user-auth with Maven").
+Specify the correct path to each service's pom.xml file (e.g., backend/user-auth/pom.xml). -->
