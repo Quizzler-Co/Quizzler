@@ -37,9 +37,30 @@ jobs:
           --health-timeout=5s
           --health-retries=10
 
+      mongodb:
+        image: mongo:6.0
+        env:
+          MONGO_INITDB_ROOT_USERNAME: admin
+          MONGO_INITDB_ROOT_PASSWORD: admin
+          MONGO_INITDB_DATABASE: quizzler_db
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd="mongosh --eval 'db.adminCommand(\"ping\")'"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
     strategy:
       matrix:
-        service: ["user-auth"] # Add your other microservices here, e.g., 'quiz-service', 'gateway'
+        include:
+          - service: "user-auth"
+            database: "mysql"
+          # Add your MongoDB services here, for example:
+          # - service: "quiz-service"
+          #   database: "mongodb"
+          # - service: "analytics-service"
+          #   database: "mongodb"
 
     # A job contains a sequence of 'steps'. Each step is an individual task that runs in order.
     steps:
@@ -70,9 +91,13 @@ jobs:
         # This command builds the Spring Boot application using Maven for the service defined in the matrix.
         run: mvn -B package --file backend/${{ matrix.service }}/pom.xml
         env:
-          SPRING_DATASOURCE_URL: jdbc:mysql://localhost:3306/quizzler_db
-          SPRING_DATASOURCE_USERNAME: root
-          SPRING_DATASOURCE_PASSWORD: root
+          # MySQL configuration for services using MySQL
+          SPRING_DATASOURCE_URL: ${{ matrix.database == 'mysql' && 'jdbc:mysql://localhost:3306/quizzler_db' || '' }}
+          SPRING_DATASOURCE_USERNAME: ${{ matrix.database == 'mysql' && 'root' || '' }}
+          SPRING_DATASOURCE_PASSWORD: ${{ matrix.database == 'mysql' && 'root' || '' }}
+          # MongoDB configuration for services using MongoDB
+          SPRING_DATA_MONGODB_URI: ${{ matrix.database == 'mongodb' && 'mongodb://admin:admin@localhost:27017/quizzler_db?authSource=admin' || '' }}
+          SPRING_DATA_MONGODB_DATABASE: ${{ matrix.database == 'mongodb' && 'quizzler_db' || '' }}
         # 'mvn' is the Maven command-line tool.
         # '-B' stands for "batch mode," which ensures Maven doesn't wait for user input.
         # 'package' is a standard Maven lifecycle phase that compiles the code, runs tests,
