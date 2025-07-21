@@ -50,7 +50,12 @@ jobs:
       - name: Build with Maven
         # 'run' executes a command-line command on the runner.
         # This command builds the Spring Boot application using Maven.
-        run: mvn -B package --file backend/pom.xml
+        run: mvn -B package --file pom.xml
+        # 'mvn' is the Maven command-line tool.
+        # '-B' stands for "batch mode," which ensures Maven doesn't wait for user input.
+        # 'package' is a standard Maven lifecycle phase that compiles the code, runs tests,
+        # and packages it into a distributable format (usually a JAR file).
+        # '--file pom.xml' tells Maven where to find the project's configuration file.
         # 'mvn' is the Maven command-line tool.
         # '-B' stands for "batch mode," which ensures Maven doesn't wait for user input.
         # 'package' is a standard Maven lifecycle phase that compiles the code, runs tests,
