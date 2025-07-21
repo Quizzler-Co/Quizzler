@@ -22,6 +22,9 @@ jobs:
     # This specifies the type of virtual machine to run the job on.
     # 'ubuntu-latest' means it will use the latest available version of Ubuntu Linux.
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: ["user-auth"] # Add your other microservices here, e.g., 'quiz-service', 'gateway'
 
     # A job contains a sequence of 'steps'. Each step is an individual task that runs in order.
     steps:
@@ -46,19 +49,14 @@ jobs:
           # subsequent workflow runs are faster because they don't need to re-download everything.
           cache: "maven"
 
-      # This step compiles the code and packages it into a JAR file.
-      - name: Build with Maven
+      # This step compiles the code and packages it into a JAR file for the specific service.
+      - name: Build ${{ matrix.service }} with Maven
         # 'run' executes a command-line command on the runner.
-        # This command builds the Spring Boot application using Maven.
-        run: mvn -B package --file pom.xml
+        # This command builds the Spring Boot application using Maven for the service defined in the matrix.
+        run: mvn -B package --file backend/${{ matrix.service }}/pom.xml
         # 'mvn' is the Maven command-line tool.
         # '-B' stands for "batch mode," which ensures Maven doesn't wait for user input.
         # 'package' is a standard Maven lifecycle phase that compiles the code, runs tests,
         # and packages it into a distributable format (usually a JAR file).
-        # '--file pom.xml' tells Maven where to find the project's configuration file.
-        # 'mvn' is the Maven command-line tool.
-        # '-B' stands for "batch mode," which ensures Maven doesn't wait for user input.
-        # 'package' is a standard Maven lifecycle phase that compiles the code, runs tests,
-        # and packages it into a distributable format (usually a JAR file).
-        # '--file backend/pom.xml' tells Maven where to find the project's configuration file (pom.xml),
+        # '--file backend/${{ matrix.service }}/pom.xml' tells Maven where to find the project's configuration file (pom.xml),
         # specifying that our project is located in the 'backend' directory.
