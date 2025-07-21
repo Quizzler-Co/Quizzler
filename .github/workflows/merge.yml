@@ -1,0 +1,59 @@
+# This is the name of the workflow. It will be displayed on the Actions tab of your GitHub repository.
+name: CI Workflow
+
+# This section defines the triggers that will cause the workflow to run.
+on:
+  # The 'push' event trigger means this workflow will run every time someone pushes code.
+  push:
+    # This specifies that the workflow should run for pushes to any branch.
+    # The '**' is a wildcard that matches all branch names (e.g., main, feature/new-login, etc.).
+    branches:
+      - "**"
+  # The 'pull_request' event trigger means this workflow will also run when a pull request is created or updated.
+  pull_request:
+    # This specifies that the workflow should only run for pull requests that target the 'main' branch.
+    branches:
+      - main
+
+# Workflows are made up of one or more 'jobs' that can run sequentially or in parallel.
+jobs:
+  # This workflow has a single job named 'build'.
+  build:
+    # This specifies the type of virtual machine to run the job on.
+    # 'ubuntu-latest' means it will use the latest available version of Ubuntu Linux.
+    runs-on: ubuntu-latest
+
+    # A job contains a sequence of 'steps'. Each step is an individual task that runs in order.
+    steps:
+      # The 'name' is a descriptive label for the step that appears in the workflow logs.
+      - name: Checkout code
+        # 'uses' specifies that this step will run a pre-built action.
+        # 'actions/checkout@v3' is a standard action that downloads your repository's code
+        # into the runner, allowing the job to access it.
+        uses: actions/checkout@v3
+
+      # This step sets up the Java environment needed for the build.
+      - name: Set up JDK 21
+        # This step uses the 'actions/setup-java@v3' action to install a specific version of Java.
+        uses: actions/setup-java@v3
+        # 'with' provides parameters to the action.
+        with:
+          # Specifies that we want to install Java Development Kit (JDK) version 21.
+          java-version: "21"
+          # Specifies the 'temurin' distribution of Java, which is a popular, open-source build.
+          distribution: "temurin"
+          # This enables caching for Maven. It saves downloaded dependencies so that
+          # subsequent workflow runs are faster because they don't need to re-download everything.
+          cache: "maven"
+
+      # This step compiles the code and packages it into a JAR file.
+      - name: Build with Maven
+        # 'run' executes a command-line command on the runner.
+        # This command builds the Spring Boot application using Maven.
+        run: mvn -B package --file backend/pom.xml
+        # 'mvn' is the Maven command-line tool.
+        # '-B' stands for "batch mode," which ensures Maven doesn't wait for user input.
+        # 'package' is a standard Maven lifecycle phase that compiles the code, runs tests,
+        # and packages it into a distributable format (usually a JAR file).
+        # '--file backend/pom.xml' tells Maven where to find the project's configuration file (pom.xml),
+        # specifying that our project is located in the 'backend' directory.
