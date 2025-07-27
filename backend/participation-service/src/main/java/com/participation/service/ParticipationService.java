@@ -1,9 +1,6 @@
 package com.participation.service;
 
-import com.participation.dto.AnswerDTO;
-import com.participation.dto.AnswerSubmissionDTO;
-import com.participation.dto.CreateParticipationRequestDTO;
-import com.participation.dto.ParticipationResponseDTO;
+import com.participation.dto.*;
 
 import java.util.List;
 
@@ -19,7 +16,6 @@ public interface ParticipationService {
 
     List<AnswerDTO> getParticpantsAnswers(String participantId);
 
-    ParticipationResponseDTO submitQuiz(String participantId);
 
     void deleteParticipation(String participationId);
 

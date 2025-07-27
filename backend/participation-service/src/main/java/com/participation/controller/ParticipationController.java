@@ -1,9 +1,9 @@
 package com.participation.controller;
 
 import com.participation.dto.AnswerSubmissionDTO;
+import com.participation.dto.SingleAnswerDTO;
 import com.participation.dto.CreateParticipationRequestDTO;
 import com.participation.dto.ParticipationResponseDTO;
-import com.participation.entity.Participation;
 import com.participation.service.ParticipationService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -45,22 +45,18 @@ public class ParticipationController {
         return ResponseEntity.ok(participations);
     }
 
-    @PostMapping("/{participantId}/answers")
-    public ResponseEntity<?> submitAnswers(@PathVariable String participantId, @RequestBody AnswerSubmissionDTO answers) {
-        // Logic to submit answers for a participation
-        return ResponseEntity.ok(participationService.submitAnswers(participantId, answers));
+    @PostMapping("/{participantId}/submit")
+    public ResponseEntity<?> submitQuizAnswers(
+            @PathVariable String participantId,
+            @RequestBody AnswerSubmissionDTO submissionDTO) {
+        String result = participationService.submitAnswers(participantId, submissionDTO);
+        return ResponseEntity.ok(result);
     }
-
     //this should be called only after Submission
     @GetMapping("/{participationId}/answers")
     public ResponseEntity<?> getAnswersByParticipationId(@PathVariable String participationId) {
         // Logic to retrieve answers for a specific participation
         return ResponseEntity.ok(participationService.getParticpantsAnswers(participationId));
-    }
-    @PostMapping("/{participantId}/submit")
-    public ResponseEntity<?> submitParticipation(@PathVariable String participantId) {
-        // Logic to submit the participation
-        return ResponseEntity.ok(participationService.submitQuiz(participantId));
     }
     // Delete participation by ID
     @DeleteMapping("/{participationId}")

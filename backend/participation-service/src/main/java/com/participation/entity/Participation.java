@@ -6,6 +6,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Document(collection = "participations")
@@ -26,5 +27,6 @@ public class Participation {
     private LocalDateTime joinTime;
     private boolean submitted;
 
-    private List<Answer> answers;  // Embedded documents
+    @Builder.Default
+    private List<Answer> answers = new ArrayList<>();  // Embedded documents
 }

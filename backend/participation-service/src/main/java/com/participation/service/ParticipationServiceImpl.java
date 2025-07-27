@@ -2,10 +2,7 @@ package com.participation.service;
 
 import com.participation.custom_exception.ResourceAlreadyExistsException;
 import com.participation.custom_exception.ResourceNotFoundException;
-import com.participation.dto.AnswerDTO;
-import com.participation.dto.AnswerSubmissionDTO;
-import com.participation.dto.CreateParticipationRequestDTO;
-import com.participation.dto.ParticipationResponseDTO;
+import com.participation.dto.*;
 import com.participation.entity.Answer;
 import com.participation.entity.Participation;
 import com.participation.repository.ParticipationRepository;
@@ -14,6 +11,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -21,6 +19,9 @@ import java.util.stream.Collectors;
 public class ParticipationServiceImpl implements ParticipationService{
     private final ParticipationRepository participationRepository;
     private final ModelMapper modelMapper;
+    private QuizClient quizClient;
+
+
     @Override
     public ParticipationResponseDTO getParticipationById(String id) {
         Participation participant=participationRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("particpant not found with id: "+id));
@@ -28,37 +29,42 @@ public class ParticipationServiceImpl implements ParticipationService{
     }
 
     @Override
-    public String submitAnswers(String participantId, AnswerSubmissionDTO answers) {
+    public String submitAnswers(String participantId, AnswerSubmissionDTO submission) {
         Participation participation = participationRepository.findById(participantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Participation not found with id: " + participantId));
 
-       if(participation.isSubmitted()) {
-            throw new ResourceAlreadyExistsException("Answers already submitted for participation with id: " + participantId);
+        if (participation.isSubmitted()) {
+            throw new ResourceAlreadyExistsException("Quiz already submitted for participation with id: " + participantId);
         }
-        boolean alreadyAnswered=participation.getAnswers().stream()
-                .anyMatch(answer -> answer.getQuestionId().equals(answers.getQuestionId()));
-       if(alreadyAnswered){
-           throw new ResourceAlreadyExistsException("Answers already answered with id: " + participantId);
-       }
-       //TODO : Call QuestionService to get Correct Answers
-       //Call QuestionService to get correct answers and calculate score
-//        String correctOption = fetchCorrectOptionFromQuestionService(dto.getQuestionId());
-//
-//        boolean isCorrect = correctOption.equalsIgnoreCase(dto.getSelectedOption());
-//
-//        Answer answer = Answer.builder()
-//                .questionId(dto.getQuestionId())
-//                .selectedOption(dto.getSelectedOption())
-//                .isCorrect(isCorrect)
-//                .build();
-//
-//        participation.getAnswers().add(answer);
-//        participationRepository.save(participation);
-//
-//        return isCorrect;
 
-        return "in SubmitAnswer";
+        List<QuestionDTO> questions = quizClient.getQuestionsByQuizId(participation.getQuizId());
+        Map<String, String> correctAnswerMap = questions.stream()
+                .collect(Collectors.toMap(QuestionDTO::getId, QuestionDTO::getCorrectAnswer));
+
+        int score = 0;
+
+        for (SingleAnswerDTO submittedAnswer : submission.getAnswers()) {
+            String correctAnswer = correctAnswerMap.get(submittedAnswer.getQuestionId());
+            boolean isCorrect = correctAnswer != null &&
+                    correctAnswer.equalsIgnoreCase(submittedAnswer.getSelectedOption());
+
+            Answer answer = Answer.builder()
+                    .questionId(submittedAnswer.getQuestionId())
+                    .selectedOption(submittedAnswer.getSelectedOption())
+                    .isCorrect(isCorrect)
+                    .build();
+
+            participation.getAnswers().add(answer);
+            if (isCorrect) score++;
+        }
+
+        participation.setScore(score);
+        participation.setSubmitted(true);
+        participationRepository.save(participation);
+
+        return "Quiz submitted successfully. Score: " + score;
     }
+
 
     @Override
     public List<AnswerDTO> getParticpantsAnswers(String participantId) {
@@ -96,25 +102,7 @@ public class ParticipationServiceImpl implements ParticipationService{
                 .collect(Collectors.toList());
     }
 
-    @Override
-    public ParticipationResponseDTO submitQuiz(String participantId) {
-        Participation participation=participationRepository.findById(participantId).orElseThrow(()->new ResourceNotFoundException("Participation not found with id: " + participantId));
-        if(participation.isSubmitted()) {
-            throw new IllegalStateException("Quiz already submitted for participation with id: " + participantId);
-        }
-      int score=0;
-//        // Assuming each correct answer gives 1 point, you can adjust this logic as needed
-        //Call QuestionService to get correct answers and calculate score
-//        for(Answer answer:participation.getAnswers()){
-//            if(answer.isCorrect()){
-//                score++;
-//            }
-//        }
-        participation.setScore(score);
-        participation.setSubmitted(true);
-        participationRepository.save(participation);
-        return modelMapper.map(participation, ParticipationResponseDTO.class);
-    }
+
 
     @Override
     public List<ParticipationResponseDTO> getParticipationsByQuizId(String quizId) {
