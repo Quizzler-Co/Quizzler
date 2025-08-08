@@ -1,0 +1,5 @@
+G:\Quizzler\api-gateway\src\main\java\com\apigateway\ApiGatewayApplication.java
+G:\Quizzler\api-gateway\src\main\java\com\apigateway\security\SecurityConfig.java
+G:\Quizzler\api-gateway\src\main\java\com\apigateway\controller\FallbackController.java
+G:\Quizzler\api-gateway\src\main\java\com\apigateway\security\JwtUtils.java
+G:\Quizzler\api-gateway\src\main\java\com\apigateway\security\JwtAuthenticationFilter.java

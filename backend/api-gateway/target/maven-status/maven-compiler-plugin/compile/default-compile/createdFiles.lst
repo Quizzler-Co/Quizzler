@@ -1,0 +1,5 @@
+com\apigateway\ApiGatewayApplication.class
+com\apigateway\security\SecurityConfig.class
+com\apigateway\security\JwtAuthenticationFilter.class
+com\apigateway\controller\FallbackController.class
+com\apigateway\security\JwtUtils.class
